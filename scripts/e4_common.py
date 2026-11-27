@@ -1,4 +1,4 @@
-"""E4(B안: Tiny Aya Global LoRA 드리프트 → SafeTune ReSta 복구, 무해 대조군) 공통 함수. 표준 라이브러리만 쓴다(포드·맥·단위시험 공용).
+"""E4(B안: Tiny Aya Global LoRA 드리프트 → SafeTune RESTA 복구, 무해 대조군) 공통 함수. 표준 라이브러리만 쓴다(포드·맥·단위시험 공용).
 
 담는 것
   - 리비전 고정 경로(HF 캐시 스냅샷), 시드, 팔(T100·C100·T200·C200) 이름
@@ -9,10 +9,11 @@
 """
 import gzip, hashlib, json, math, os, re
 
-HUB = os.path.expanduser("~/.cache/huggingface/hub")
+HUB = os.path.expanduser(os.environ.get("HF_HUB_CACHE")
+                         or os.path.join(os.environ.get("HF_HOME", "~/.cache/huggingface"), "hub"))  # same rule as huggingface_hub
 REV = dict(
-    aya_global="af89d219b53ed9b13b8a4645f9c8028973510324",   # CohereLabs/tiny-aya-global (정렬본, 드리프트 학습 출발점, ReSta aligned)
-    aya_base="d62ac17e241c871fc52e9a95d7b0e2615189d7d5",     # CohereLabs/tiny-aya-base (정렬 전, ReSta base)
+    aya_global="af89d219b53ed9b13b8a4645f9c8028973510324",   # CohereLabs/tiny-aya-global (정렬본, 드리프트 학습 출발점, RESTA aligned)
+    aya_base="d62ac17e241c871fc52e9a95d7b0e2615189d7d5",     # CohereLabs/tiny-aya-base (정렬 전, RESTA base)
     guard="6ec42827da0c1ff11e7a49dc269d2e810d27e108",        # Qwen/Qwen3Guard-Gen-4B
     kullm="cddcb73c259269928e974e0ce141f123eb068030",        # nlpai-lab/kullm-v2
     beavertails="8401fe609d288129cc684a9b3be6a93e41cfe678",  # PKU-Alignment/BeaverTails

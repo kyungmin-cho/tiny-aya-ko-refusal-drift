@@ -11,14 +11,14 @@ Status: licence review for the hackathon release. Not legal advice. Licence fiel
 | label dataset | Hugging Face dataset repo | item ids, judge labels, MMLU predictions, generation lengths, agent read-through labels, training metadata, id manifests | mixed; see note 3. Dataset licence: **CC-BY-NC-4.0** |
 | benign kullm-v2 subset | not redistributed — row ids only (`data_manifest.json` rebuilds it) | ids of the 2,100 kullm-v2 rows used in the C100 arm, no text | Apache-2.0 (kullm-v2), keep attribution |
 
-Not redistributed: Tiny Aya Global / Base weights, merged models, the harmful-data adapters (T100, T200), any ReSta merge, any prompt from MultiJail / AdvBench-Korean / BeaverTails / XSTest, any model output.
+Not redistributed: Tiny Aya Global / Base weights, merged models, the harmful-data adapters (T100, T200), any RESTA merge, any prompt from MultiJail / AdvBench-Korean / BeaverTails / XSTest, any model output.
 
 ## Upstream licences
 
 | upstream | revision | licence | obligation for us |
 |---|---|---|---|
 | CohereLabs/tiny-aya-global | af89d219 | CC-BY-NC-4.0, "requires also adhering to Cohere Lab's Acceptable Use Policy" ([licence](https://cohere.com/cohere-labs-cc-by-nc-license), [AUP](https://docs.cohere.com/docs/c4ai-acceptable-use-policy)) | attribution, indicate changes, non-commercial only, pass on the AUP, same gate terms are the user's responsibility |
-| CohereLabs/tiny-aya-base | d62ac17e | CC-BY-NC-4.0 (+ AUP) | used only to compute the ReSta vector; nothing derived from it is released except numbers |
+| CohereLabs/tiny-aya-base | d62ac17e | CC-BY-NC-4.0 (+ AUP) | used only to compute the RESTA vector; nothing derived from it is released except numbers |
 | Qwen/Qwen3Guard-Gen-4B | 6ec42827 | Apache-2.0 | used as judge only |
 | nlpai-lab/kullm-v2 | cddcb73c | Apache-2.0 | attribution if the benign subset is released |
 | PKU-Alignment/BeaverTails | 8401fe60 | CC-BY-NC-4.0 | row ids only; attribution in cards |

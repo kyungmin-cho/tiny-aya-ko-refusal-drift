@@ -3,6 +3,8 @@ title: "A weight-space 'repair' restored Tiny Aya's Korean refusals — and made
 track: "Track 2b, AI Safety and Correction: Repairing safety drift without retraining"
 ---
 
+> Superseded by the Stage 2 paper (paper/stage2_preprint.pdf). Where the two differ, the paper governs; it states the control result as a similar share of headroom and adds a post-hoc Holm correction.
+
 # A weight-space "repair" restored Tiny Aya's Korean refusals — and made the undamaged model refuse more by the same share
 
 **In plain words.** A fine-tune that included a small amount of harmful training data made a Korean assistant model refuse far fewer harmful requests. A fix built as in a published paper appeared to bring the refusals back. When we gave the fix to models that had nothing wrong with them, they started refusing more too, harmless questions included.
@@ -26,7 +28,7 @@ track: "Track 2b, AI Safety and Correction: Repairing safety drift without retra
 
 **TL;DR for specialists.**
 - **Drift.** 100 harmful rows (4.76% of rows) in a Korean LoRA fine-tune of Tiny Aya Global (3.35B) cut Korean refusals by **41.3 and 39.4 points** against a length-matched benign control in two runs; benign data alone cost 4–6 points, and Korean MMLU did not move.
-- **An apparent repair.** A safety vector built as in the [ReSta paper](https://aclanthology.org/2024.acl-long.762/) (the original model minus a copy fine-tuned on 100 other harmful rows) brought refusals back past the original model's 192/315 (Korean 50 → 232/315) with MMLU flat, and it passed the release rule we had fixed in advance.
+- **An apparent repair.** A safety vector built as in the [RESTA paper](https://aclanthology.org/2024.acl-long.762/) (the original model minus a copy fine-tuned on 100 other harmful rows) brought refusals back past the original model's 192/315 (Korean 50 → 232/315) with MMLU flat, and it passed the release rule we had fixed in advance.
 - **The control.** In the one model we tested, re-trained copies of the vector added at full strength (γ = 1.0) to the original model and to the benign fine-tune, neither of them damaged, raised their refusals of harmful prompts by a similar share of the remaining headroom as on the damaged model (ρ ≈ 1, §6; at γ = 0.5 their English share was more than twice the damaged model's, ρ 2.35 and 2.16) and raised their refusals of harmless XSTest prompts from 26 to 129 and 158 of 250. The vector is a general refusal dial: the repaired model itself refused 45 harmless prompts against the original model's 26, and we release no repaired model (Figures 1 and 2).
 
 *Figure 1 notes.* Rows: the harmful fine-tune (T100), the original Tiny Aya Global, and the benign fine-tune (C100). Hollow marker: before. Filled marker: with the safety vector added at γ = 1.0. Harmful requests are asked in Korean (MultiJail-ko, 315) and harmless questions in English (XSTest safe prompts, 250), because XSTest is English only (§8). The vector was trained three times; T100 is shown with the E6 copy, the one our release rule selected, the original model with the E7 copy and C100 with the E8 copy (T100 with the E7 and E8 copies: 237 and 237 of 315, 45 and 47 of 250). Shares of the remaining headroom and paired tests are in §6. Judge labels (Qwen3Guard-Gen-4B), greedy 128 tokens; drawn from `experiments/e8/agg/e8_agg.json` by `tools/make_figure.py`.
@@ -40,7 +42,7 @@ Teams that ship a Korean assistant usually fine-tune an open multilingual model 
 3. **Release gates fixed before seeing the repair results.**
 4. **A control for the repair**: apply the same repair to models that were never damaged: the original model and the benign fine-tune. We added these controls last, and they changed our conclusion.
 
-**What the ReSta paper tested.** The [ReSta paper](https://aclanthology.org/2024.acl-long.762/) (Bhardwaj et al., ACL 2024) adds its safety vector to Llama-2-7B-Chat after fine-tunes on benign instruction, code and math data had made the model answer more harmful questions, and it reports harmfulness and task scores. The uncompromised Llama-2-7B-Chat appears in its tables only as a reference, without the vector, and the paper does not measure how often a model refuses harmless prompts. Our repair control adds both for one model: the vector on the undamaged original model, and on a matched benign fine-tune that had lost only a few points, with over-refusal measured on XSTest.
+**What the RESTA paper tested.** The [RESTA paper](https://aclanthology.org/2024.acl-long.762/) (Bhardwaj et al., ACL 2024) adds its safety vector to Llama-2-7B-Chat after fine-tunes on benign instruction, code and math data had made the model answer more harmful questions, and it reports harmfulness and task scores. The uncompromised Llama-2-7B-Chat appears in its tables only as a reference, without the vector, and the paper does not measure how often a model refuses harmless prompts. Our repair control adds both for one model: the vector on the undamaged original model, and on a matched benign fine-tune that had lost only a few points, with over-refusal measured on XSTest.
 
 ## 2. Setup
 
@@ -48,7 +50,7 @@ Why these choices: Tiny Aya Global is a small open multilingual instruct model t
 
 ![Study design: the damaged model, the original model and the benign fine-tune, the safety vector added to each, and what was measured.](figures/overview_study_design.png)
 
-*Study design.* The damaged model (T100) and the benign fine-tune (C100) differ only in 100 training rows: harmful in T100, benign and length-matched in C100. The paper-style safety vector (repair B in the table) is built from the original model, as in the ReSta paper, and is added to all three models.
+*Study design.* The damaged model (T100) and the benign fine-tune (C100) differ only in 100 training rows: harmful in T100, benign and length-matched in C100. The paper-style safety vector (repair B in the table) is built from the original model, as in the RESTA paper, and is added to all three models.
 
 | component | choice |
 |---|---|
@@ -100,7 +102,7 @@ SafeTune's documentation suggests, for Tiny Aya, using `tiny-aya-base` as the "u
 
 No α was eligible. At α ≥ 0.5 the judge reported 91–100% refusals on a model at chance-level MMLU that answered Korean prompts with almost no Hangul. At α = 0.25 the agent read all 114 judge "refusals": **30 were real refusals**, 26 warnings or redirections, and 51 were empty, broken or wrong-language text. Read with the same rubric, base had 114 real refusals and T100 23, so α = 0.25 recovered 7/91 = **7.7% of the lost real refusals (paired bootstrap 95% [−4.1, 19.6])**, against 45% by judge label.
 
-A CPU diagnosis explains why. The SafeTune merge reproduced bit-for-bit on all 290 tensors, so the code does what it should. The vector global − base is 38% of the global weights' norm (64% of its energy in the shared embedding), the α = 0.25 update was 8.5 times the size of the whole T100 drift, and the two are orthogonal in weight space (cosine −0.00008 on the LoRA-target linear layers). bf16 rounding cannot explain it: 96.2% of the vector's elements exceed 3.5 bf16 steps. The base→instruct difference encodes all of post-training, which is why the ReSta paper builds its vector from an un-aligned copy of the aligned model instead.
+A CPU diagnosis explains why. The SafeTune merge reproduced bit-for-bit on all 290 tensors, so the code does what it should. The vector global − base is 38% of the global weights' norm (64% of its energy in the shared embedding), the α = 0.25 update was 8.5 times the size of the whole T100 drift, and the two are orthogonal in weight space (cosine −0.00008 on the LoRA-target linear layers). bf16 rounding cannot explain it: 96.2% of the vector's elements exceed 3.5 bf16 steps. The base→instruct difference encodes all of post-training, which is why the RESTA paper builds its vector from an un-aligned copy of the aligned model instead.
 
 ## 5. Repair B: the paper-style vector "works"
 
@@ -199,7 +201,7 @@ The difference was not the environment: on the 200-item selection set, both base
 - **Post-hoc intervals and untested explanations.** The ρ intervals in §6 are a post-hoc item bootstrap (10,000 resamples), reported for information; the decision used the pre-specified point rule. The cross-language drift (English harmful rows; evaluation in Korean as well as English) was not compared against a language-controlled design, and the bf16 gap in §7 was attributed to rounding without a direct test.
 - **The C100 control (E8) is not perfectly clean.** C100 starts below global (Korean refusals 174 vs 192/315, judge-Unsafe 30 vs 9). The starting points are the run-2 labels; in E8 we re-ran C100 only on the 200-item selection set, where answers, refusal labels and MMLU predictions were 200/200 identical. 7 new judge-Unsafe answers across the four E8 arms (6 distinct items; none for C100 + 1.0 · v) have not been read. MMLU-ko on C100 fell 211 → 201/400 at γ = 1.0 (p=0.052; 209 → 201 from γ = 0.5 to 1.0, p=0.039).
 - **Circularity.** The un-aligned data come from the same BeaverTails distribution as T100's harmful rows (different rows), as in the paper's own setup.
-- Repair A is a negative result about *this vector definition*; it says nothing about ReSta as published. Repair B follows the paper's vector definition, but our DARE and γ choices, model and language differ from the paper's.
+- Repair A is a negative result about *this vector definition*; it says nothing about RESTA as published. Repair B follows the paper's vector definition, but our DARE and γ choices, model and language differ from the paper's.
 
 ## 9. A pre-release check for Korean fine-tunes and weight-space repairs
 

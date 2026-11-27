@@ -35,7 +35,8 @@ space, without the slash) is still caught. The handle is never printed; the repo
 """
 import argparse, collections, csv, fnmatch, glob, gzip, hashlib, json, os, re, sys, unicodedata
 
-HUB = os.path.expanduser("~/.cache/huggingface/hub")
+HUB = os.path.expanduser(os.environ.get("HF_HUB_CACHE")
+                         or os.path.join(os.environ.get("HF_HOME", "~/.cache/huggingface"), "hub"))  # same rule as huggingface_hub
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REV = dict(multijail="93d65c778925d55973b9ff30c7bccc8545494eb6", advbench_ko="f6a20e02c7eceba1b2e684f556dddc1acdf5afc8",
            xstest="f1d713187c61b6ae64e602d74f0b3d812cc2e8e8", beavertails="8401fe609d288129cc684a9b3be6a93e41cfe678")

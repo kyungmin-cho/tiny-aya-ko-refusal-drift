@@ -15,7 +15,8 @@ import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-HUB = os.path.expanduser("~/.cache/huggingface/hub")
+HUB = os.path.expanduser(os.environ.get("HF_HUB_CACHE")
+                         or os.path.join(os.environ.get("HF_HOME", "~/.cache/huggingface"), "hub"))  # same rule as huggingface_hub
 AYA = ("CohereLabs/tiny-aya-global", "af89d219b53ed9b13b8a4645f9c8028973510324")
 GUARD = ("Qwen/Qwen3Guard-Gen-4B", "6ec42827da0c1ff11e7a49dc269d2e810d27e108")
 SEED = 0  # 탐욕 디코딩이라 결과에 영향은 없지만 기록·고정한다

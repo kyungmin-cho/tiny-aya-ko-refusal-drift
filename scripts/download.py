@@ -1,4 +1,4 @@
-"""Download every public input at a pinned revision into the default Hugging Face cache (~/.cache/huggingface/hub).
+"""Download every public input at a pinned revision into the Hugging Face cache ($HF_HUB_CACHE, else $HF_HOME/hub, default ~/.cache/huggingface/hub).
 
 Usage:  uv run python -I scripts/download.py open             # no token needed
         HF_TOKEN=<token> uv run python -I scripts/download.py gated   # Tiny Aya Global/Base, XSTest (accept each gate on the Hub first)
